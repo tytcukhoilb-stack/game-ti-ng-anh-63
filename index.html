@@ -1,0 +1,179 @@
+
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thử thách Tiếng Anh Vui Nhộn - Lớp 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap');
+        body { font-family: 'Fredoka', sans-serif; background-color: #f0f9ff; }
+        .game-card { border-radius: 2rem; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .btn-hover:hover { transform: translateY(-2px); transition: all 0.2s; }
+        .correct-answer { border-color: #10b981 !important; background-color: #ecfdf5 !important; }
+        .wrong-answer { border-color: #ef4444 !important; background-color: #fef2f2 !important; }
+    </style>
+</head>
+<body class="p-4 md:p-8 min-h-screen flex items-center justify-center">
+
+    <div id="app" class="w-full max-w-xl game-card bg-white p-6 md:p-10">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-sky-600">English Adventure 🌟</h1>
+            <p class="text-slate-500 mt-2">Ôn tập Tiếng Anh 6 - Global Success</p>
+            <div class="w-full bg-slate-100 h-3 rounded-full mt-4 overflow-hidden border border-slate-200">
+                <div id="progress-bar" class="bg-yellow-400 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Area -->
+        <div id="game-content">
+            <div id="question-box" class="mb-6">
+                <p id="q-text" class="text-xl md:text-2xl font-semibold text-slate-800 leading-relaxed"></p>
+            </div>
+
+            <div id="options-container" class="grid gap-3"></div>
+
+            <div id="input-container" class="hidden">
+                <input type="text" id="answer-input" placeholder="Nhập câu trả lời của bé..." class="w-full p-4 text-lg border-4 border-sky-200 rounded-2xl focus:border-sky-400 focus:outline-none">
+                <button onclick="checkTextAnswer()" class="mt-4 w-full py-4 bg-sky-500 text-white rounded-2xl font-bold text-lg btn-hover">Kiểm tra đáp án!</button>
+            </div>
+        </div>
+
+        <!-- Explanation Card (Hidden by default) -->
+        <div id="explanation-box" class="hidden mt-6 p-5 rounded-2xl border-2">
+            <div id="feedback-title" class="font-bold text-lg mb-1"></div>
+            <p id="explanation-text" class="text-slate-700"></p>
+            <button onclick="nextQuestion()" class="mt-4 w-full py-3 bg-slate-800 text-white rounded-xl font-semibold hover:bg-slate-700 transition">Tiếp theo →</button>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden text-center py-10">
+            <div class="text-6xl mb-4">🏆</div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">Tuyệt vời!</h2>
+            <p class="text-lg text-slate-600 mb-6">Bé đã hoàn thành thử thách với điểm số:</p>
+            <div class="text-6xl font-black text-sky-500 mb-8" id="final-score">0/35</div>
+            <button onclick="location.reload()" class="px-8 py-4 bg-yellow-400 text-white rounded-full font-bold text-lg hover:bg-yellow-500 transition shadow-lg">Chơi lại từ đầu</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "1. Chọn từ có phần gạch chân phát âm khác với từ còn lại: Pastime", options: ['A. Pastime', 'B. Winter', 'C. Ice', 'D. Bike'], answer: 'B. Winter', explain: "Trong từ 'Winter', âm 'i' phát âm là /ɪ/. Các từ còn lại phát âm là /aɪ/." },
+            { q: "2. Chọn từ có phần gạch chân phát âm khác với từ còn lại: Sandwich", options: ['A. Sandwich', 'B. Chair', 'C. School', 'D. Chicken'], answer: 'C. School', explain: "Trong 'School', chữ 'ch' phát âm là /k/. Các từ còn lại phát âm là /tʃ/." },
+            { q: "3. Chọn từ có phần gạch chân phát âm khác với từ còn lại: Lamp", options: ['A. Lamp', 'B. Play', 'C. Stay', 'D. Crazy'], answer: 'A. Lamp', explain: "Trong 'Lamp', âm 'a' là /æ/. Các từ còn lại phát âm là /eɪ/." },
+            { q: "4. Chọn từ có phần gạch chân phát âm khác với từ còn lại: Couches", options: ['A. Couches', 'B. Boxes', 'C. Houses', 'D. Tables'], answer: 'D. Tables', explain: "'Tables' kết thúc bằng âm /z/, các từ còn lại kết thúc bằng âm /ɪz/." },
+            { q: "5. '___ class are you in?' - 'Class 6B.'", options: ['A. Which', 'B. Where', 'C. When', 'D. Whose'], answer: 'A. Which', explain: "'Which' dùng để hỏi lựa chọn trong một nhóm, ở đây là chọn lớp." },
+            { q: "6. In many schools in Vietnam students have to wear a ___", options: ['A. clothing', 'B. suit', 'C. uniform', 'D. coat'], answer: 'C. uniform', explain: "'Uniform' nghĩa là đồng phục, học sinh Việt Nam thường mặc đồng phục đến trường." },
+            { q: "7. My father likes ___ up early and watering the flowers.", options: ['A. going', 'B. staying', 'C. getting', 'D. get'], answer: 'C. getting', explain: "Sau 'like', chúng ta dùng V-ing. 'Getting up' nghĩa là thức dậy." },
+            { q: "8. What do you usually ___ for breakfast?", options: ['A. to have', 'B. have', 'C. having', 'D. has'], answer: 'B. have', explain: "Trong câu hỏi thì hiện tại đơn với 'you', ta dùng động từ nguyên thể 'have'." },
+            { q: "9. My friend, Nga is very hard-working. She ___ most of her time studying.", options: ['A. to spend', 'B. spends', 'C. spending', 'D. spent'], answer: 'B. spends', explain: "Chủ ngữ là 'She' (số ít), nên động từ 'spend' phải thêm 's' thành 'spends'." },
+            { q: "10. This Saturday we ___ to the Art Museum.", options: ['A. go', 'B. is going', 'C. are going', 'D. went'], answer: 'C. are going', explain: "Dùng thì hiện tại tiếp diễn để diễn tả kế hoạch trong tương lai gần." },
+            { q: "11. Phong often (play) ___ football on the weekend.", type: 'text', answer: 'plays', explain: "Có 'often' là dấu hiệu thì hiện tại đơn, Phong là số ít nên 'play' thêm 's'." },
+            { q: "12. We (visit) ___ our grandparents this weekend.", type: 'text', answer: 'are visiting', explain: "Sử dụng thì hiện tại tiếp diễn cho kế hoạch cuối tuần này." },
+            { q: "13. They (not go) ___ to work on Saturdays and Sundays.", type: 'text', answer: 'don\'t go', explain: "Thì hiện tại đơn với 'They' phủ định dùng 'don't'." },
+            { q: "14. Mr. Ninh (not work) ___ in the office every Friday afternoon.", type: 'text', answer: 'doesn\'t work', explain: "Mr. Ninh là số ít, phủ định dùng 'doesn't' + V nguyên thể." },
+            { q: "15. Mary (have) ___ short hair?", type: 'text', answer: 'Does Mary have', explain: "Câu hỏi thì hiện tại đơn cho chủ ngữ số ít 'Mary' dùng 'Does'." },
+            { q: "16. What ___ opposite your house? (is there / there is)", options: ['is there', 'there is'], answer: 'is there', explain: "Câu hỏi thì đảo trợ động từ/tobe lên trước, nên là 'is there'." },
+            { q: "17. Our store is ___ the photocopy store. (next / next to)", options: ['next', 'next to'], answer: 'next to', explain: "Cấu trúc đúng là 'next to' (bên cạnh)." },
+            { q: "18. The police station is between the drugstore ___ the bookstore. (or / and)", options: ['or', 'and'], answer: 'and', explain: "Giữa A 'and' B." },
+            { q: "19. Is her school ___ the park? (in front of / of front in)", options: ['in front of', 'of front in'], answer: 'in front of', explain: "'in front of' là cấu trúc đúng." },
+            { q: "20. There ___ a restaurant and two hotels on our street. (is / are)", options: ['is', 'are'], answer: 'is', explain: "Danh từ đầu tiên sau 'There' là 'a restaurant' (số ít) nên dùng 'is'." },
+            { q: "21. She get up at 6:30 every day. (Tìm lỗi sai)", options: ['A. She', 'B. get up', 'C. at 6:30', 'D. every day'], answer: 'B. get up', explain: "'She' số ít nên 'get up' phải thành 'gets up'." },
+            { q: "22. She plays sports in afternoon. (Tìm lỗi sai)", options: ['A. She', 'B. plays', 'C. sports', 'D. in afternoon'], answer: 'D. in afternoon', explain: "Phải dùng là 'in the afternoon'." },
+            { q: "23. Every evening, she do her homework. (Tìm lỗi sai)", options: ['A. Every evening', 'B. she', 'C. do her', 'D. homework'], answer: 'C. do her', explain: "'She' số ít, 'do' phải thành 'does'." },
+            { q: "24. There are trees and flowers on the park. (Tìm lỗi sai)", options: ['A. are', 'B. trees', 'C. flowers', 'D. on'], answer: 'D. on', explain: "Trong công viên là 'in the park'." },
+            { q: "25. What colour are her hair? It is red. (Tìm lỗi sai)", options: ['A. What', 'B. are', 'C. is', 'D. red'], answer: 'B. are', explain: "'Hair' (tóc) là danh từ không đếm được, dùng 'is'." },
+            { q: "26. What's Jack's job? (Đọc đoạn văn: Jack is a teacher)", options: ['A. a student', 'B. a teacher', 'C. a writer', 'D. a doctor'], answer: 'B. a teacher', explain: "Thông tin trong bài: 'Jack is a teacher'." },
+            { q: "27. What does 'leave for' mean?", options: ['A. run to', 'B. swim to', 'C. fly to', 'D. go to'], answer: 'D. go to', explain: "'leave for' nghĩa là rời đi đến đâu đó, tương đương 'go to'." },
+            { q: "28. What's his favorite drink?", options: ['A. milk', 'B. tea', 'C. coffee', 'D. lemonade'], answer: 'C. coffee', explain: "Trong bài: 'has breakfast and a cup of coffee'." },
+            { q: "29. Which statement is NOT true?", options: ['A. Lunch out', 'B. Works in school', 'C. No son', 'D. Bus'], answer: 'C', explain: "Bài nói 'he has a son' (anh ấy có một người con trai), nên câu 'No son' là sai." },
+            { q: "30. Mai and Lan / my / new / friends. (Viết câu)", type: 'text', answer: 'Mai and Lan are my new friends.', explain: "Cấu trúc: Chủ ngữ + tobe + bổ ngữ." },
+            { q: "31. They / 11 years old / and / they / be / class / 6A. (Viết câu)", type: 'text', answer: 'They are 11 years old and they are in class 6A.', explain: "Câu này nối bằng 'and', chia tobe phù hợp." },
+            { q: "32. They / live / Hai Ba Trung Street. (Viết câu)", type: 'text', answer: 'They live on Hai Ba Trung Street.', explain: "Dùng giới từ 'on' trước tên đường." },
+            { q: "33. The lamp is behind the computer. => The computer is ___ the lamp.", type: 'text', answer: 'in front of', explain: "Ngược lại của 'behind' (phía sau) là 'in front of' (phía trước)." },
+            { q: "34. There is an air conditioner and a ceiling fan in our living room. => Our living room has ___.", type: 'text', answer: 'an air conditioner and a ceiling fan', explain: "Đổi từ 'There is' sang 'Our living room has'." },
+            { q: "35. My favorite room in the house is the living room. => I like ___.", type: 'text', answer: 'the living room best in the house', explain: "Cấu trúc 'like + danh từ + best' thay cho 'my favorite'." }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        const progressBar = document.getElementById('progress-bar');
+        const qText = document.getElementById('q-text');
+        const optContainer = document.getElementById('options-container');
+        const inputContainer = document.getElementById('input-container');
+        const expBox = document.getElementById('explanation-box');
+
+        function renderQuestion() {
+            const q = questions[currentIndex];
+            progressBar.style.width = `${((currentIndex + 1) / questions.length) * 100}%`;
+            qText.innerText = q.q;
+            expBox.classList.add('hidden');
+            
+            if (q.type === 'text') {
+                optContainer.classList.add('hidden');
+                inputContainer.classList.remove('hidden');
+                document.getElementById('answer-input').value = '';
+                document.getElementById('answer-input').focus();
+            } else {
+                optContainer.classList.remove('hidden');
+                inputContainer.classList.add('hidden');
+                optContainer.innerHTML = q.options.map(opt => `
+                    <button onclick="handleOption('${opt}')" class="option-btn p-4 rounded-2xl border-4 border-sky-100 bg-sky-50 hover:bg-sky-100 text-left font-semibold text-sky-900 transition btn-hover">
+                        ${opt}
+                    </button>
+                `).join('');
+            }
+        }
+
+        function handleOption(val) {
+            const q = questions[currentIndex];
+            const isCorrect = val === q.answer;
+            if(isCorrect) score++;
+            
+            // Highlight
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => {
+                b.disabled = true;
+                if(b.innerText === q.answer) b.classList.add('correct-answer');
+                else if(b.innerText === val && !isCorrect) b.classList.add('wrong-answer');
+            });
+
+            showExplanation(isCorrect);
+        }
+
+        function checkTextAnswer() {
+            const input = document.getElementById('answer-input');
+            const val = input.value.trim();
+            const q = questions[currentIndex];
+            const isCorrect = val.toLowerCase().replace('.','') === q.answer.toLowerCase().replace('.','');
+            
+            if(isCorrect) score++;
+            showExplanation(isCorrect);
+        }
+
+        function showExplanation(isCorrect) {
+            expBox.classList.remove('hidden', 'border-emerald-500', 'border-red-500');
+            expBox.classList.add(isCorrect ? 'border-emerald-500' : 'border-red-500');
+            document.getElementById('feedback-title').innerText = isCorrect ? "Đúng rồi! 🎉" : "Chưa chính xác! 🤔";
+            document.getElementById('feedback-title').className = isCorrect ? "text-emerald-600 font-bold text-lg mb-1" : "text-red-600 font-bold text-lg mb-1";
+            document.getElementById('explanation-text').innerText = questions[currentIndex].explain;
+        }
+
+        function nextQuestion() {
+            currentIndex++;
+            if(currentIndex < questions.length) renderQuestion();
+            else finishGame();
+        }
+
+        function finishGame() {
+            document.getElementById('game-content').classList.add('hidden');
+            expBox.classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `${score}/${questions.length}`;
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
